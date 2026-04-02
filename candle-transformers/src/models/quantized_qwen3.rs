@@ -240,7 +240,7 @@ impl AttentionWeights {
 }
 
 #[derive(Debug, Clone)]
-struct LayerWeights {
+pub struct LayerWeights {
     self_attn: AttentionWeights,
     mlp: MlpWeights,
     ln1: RmsNorm,
@@ -248,7 +248,7 @@ struct LayerWeights {
 }
 
 impl LayerWeights {
-    fn new<R: Read + Seek>(
+    pub fn new<R: Read + Seek>(
         gg: &mut Gguf<R>,
         num_attention_heads: usize,
         num_key_value_heads: usize,
@@ -279,7 +279,7 @@ impl LayerWeights {
         })
     }
 
-    fn forward(&mut self, x: &Tensor, mask: Option<&Tensor>, offset: usize) -> Result<Tensor> {
+    pub fn forward(&mut self, x: &Tensor, mask: Option<&Tensor>, offset: usize) -> Result<Tensor> {
         let h = self.ln1.forward(x)?;
         let h = self.self_attn.forward(&h, mask, offset)?;
         let x = (x + h)?;
@@ -288,21 +288,21 @@ impl LayerWeights {
         x + h2
     }
 
-    fn clear_kv_cache(&mut self) {
+    pub fn clear_kv_cache(&mut self) {
         self.self_attn.clear_kv_cache();
     }
 }
 
 #[derive(Debug, Clone)]
 pub struct ModelWeights {
-    embed_tokens: Embedding,
-    layers: Vec<LayerWeights>,
-    norm: RmsNorm,
-    lm_head: QMatMul,
-    device: Device,
-    dtype: DType,
-    span: tracing::Span,
-    span_output: tracing::Span,
+    pub embed_tokens: Embedding,
+    pub layers: Vec<LayerWeights>,
+    pub norm: RmsNorm,
+    pub lm_head: QMatMul,
+    pub device: Device,
+    pub dtype: DType,
+    pub span: tracing::Span,
+    pub span_output: tracing::Span,
 }
 
 impl ModelWeights {
